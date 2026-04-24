@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { type Review } from '@/lib/db';
+import { type Review } from '@/data/reviews';
 import ReviewCard from './ReviewCard';
 import ReviewForm from './ReviewForm';
 
