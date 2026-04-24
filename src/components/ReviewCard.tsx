@@ -1,4 +1,4 @@
-import { type Review } from '@/lib/db';
+import { type Review } from '@/data/reviews';
 import StarRating from './StarRating';
 
 function formatDate(dateStr: string) {

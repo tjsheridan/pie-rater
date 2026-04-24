@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import StarRating from './StarRating';
-import { type Review } from '@/lib/db';
+import { type Review } from '@/data/reviews';
 
 interface ReviewFormProps {
   onReviewAdded: (review: Review) => void;
@@ -17,9 +17,10 @@ const EMPTY_FORM = {
   reviewer_name: '',
 };
 
+let nextId = 1000;
+
 export default function ReviewForm({ onReviewAdded }: ReviewFormProps) {
   const [form, setForm] = useState(EMPTY_FORM);
-  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   function set(field: string, value: string | number) {
@@ -27,32 +28,23 @@ export default function ReviewForm({ onReviewAdded }: ReviewFormProps) {
     setError('');
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (form.rating === 0) {
       setError('Please select a star rating.');
       return;
     }
-    setSubmitting(true);
-    setError('');
-    try {
-      const res = await fetch('/api/reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error ?? 'Something went wrong');
-      }
-      const created: Review = await res.json();
-      onReviewAdded(created);
-      setForm(EMPTY_FORM);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to submit review');
-    } finally {
-      setSubmitting(false);
-    }
+    onReviewAdded({
+      id: nextId++,
+      pie_name: form.pie_name.trim(),
+      shop: form.shop.trim(),
+      location: form.location.trim() || null,
+      rating: form.rating,
+      review: form.review.trim(),
+      reviewer_name: form.reviewer_name.trim(),
+      created_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+    });
+    setForm(EMPTY_FORM);
   }
 
   return (
@@ -129,10 +121,9 @@ export default function ReviewForm({ onReviewAdded }: ReviewFormProps) {
 
       <button
         type="submit"
-        disabled={submitting}
-        className="bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white font-semibold py-2 px-6 rounded-lg transition-colors self-start"
+        className="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-6 rounded-lg transition-colors self-start"
       >
-        {submitting ? 'Submitting…' : 'Submit Review'}
+        Submit Review
       </button>
     </form>
   );

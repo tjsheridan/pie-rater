@@ -1,12 +1,7 @@
-import { getDb, type Review } from '@/lib/db';
+import { reviews } from '@/data/reviews';
 import ReviewList from '@/components/ReviewList';
 
-export const dynamic = 'force-dynamic';
-
 export default function Home() {
-  const db = getDb();
-  const reviews = db.prepare('SELECT * FROM reviews ORDER BY created_at DESC').all() as Review[];
-
   return (
     <main className="min-h-screen bg-amber-50/40">
       <header className="bg-white border-b border-amber-100 shadow-sm">
